@@ -1,0 +1,38 @@
+sources:
+  - name: GitHub LLM & Agents (New)
+    type: github
+    query: topic:llm
+    filter_field: created
+    min_stars: 10
+    limit: 15
+
+  - name: GitHub ML Libraries (Updated)
+    type: github
+    query: machine-learning library language:python
+    filter_field: pushed
+    min_stars: 300
+    limit: 10
+
+  - name: GitHub AI Agents (Active)
+    type: github
+    query: topic:ai-agents
+    filter_field: pushed
+    min_stars: 50
+    limit: 10
+
+  - name: Hacker News Show HN AI
+    type: hn
+    query: Show HN AI
+    min_points: 10
+    limit: 20
+
+  - name: Hacker News LLM Tools
+    type: hn
+    query: LLM
+    min_points: 20
+    limit: 20
+
+  - name: Product Hunt AI
+    type: rss
+    url: https://www.producthunt.com/feed?category=artificial-intelligence
+    limit: 20

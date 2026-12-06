@@ -1,0 +1,10 @@
+# Runtime
+feedparser>=6.0.0     # парсинг RSS-фідів
+requests>=2.31.0      # HTTP-запити до API
+PyYAML>=6.0           # YAML-конфігурація
+jinja2>=3.1.0         # генерація HTML-шаблонів
+python-dotenv>=1.0.0  # завантаження .env файлу
+
+# Dev / CI
+pytest>=8.0.0         # smoke-тести
+

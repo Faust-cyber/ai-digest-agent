@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+dist/
+
+# Tests & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local configuration & secrets
+.env
+*.local
+
+# State & Outputs
+state/
+out/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace

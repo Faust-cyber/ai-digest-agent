@@ -1,0 +1,42 @@
+sources:
+  - name: OpenAI Blog
+    type: rss
+    url: https://openai.com/blog/rss.xml
+    limit: 20
+
+  - name: Hugging Face Blog
+    type: rss
+    url: https://huggingface.co/blog/feed.xml
+    limit: 20
+
+  - name: Google DeepMind Blog
+    type: rss
+    url: https://deepmind.google/blog/rss.xml
+    limit: 15
+
+  - name: TechCrunch AI
+    type: rss
+    url: https://techcrunch.com/category/artificial-intelligence/feed/
+    limit: 20
+
+  - name: The Verge AI
+    type: rss
+    url: https://www.theverge.com/rss/index.xml
+    limit: 15
+
+  - name: MIT Technology Review AI
+    type: rss
+    url: https://www.technologyreview.com/topic/artificial-intelligence/feed/
+    limit: 15
+
+  - name: Hacker News AI Top
+    type: hn
+    query: AI
+    min_points: 25
+    limit: 25
+
+  - name: Hacker News LLM Stories
+    type: hn
+    query: LLM
+    min_points: 20
+    limit: 20
