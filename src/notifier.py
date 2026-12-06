@@ -43,38 +43,34 @@ def _resolve_chat_target() -> tuple[str, int | None]:
 
 
 def _build_message(data: dict) -> str:
-    """Формує читабельний текст для Telegram (MarkdownV2)."""
-    kind = _escape_md2(str(data.get("kind", "?")))
+    """Формує компактне повідомлення з посиланням на сайт."""
+    kind = str(data.get("kind", "news")).strip()
     count = _escape_md2(str(data.get("count", 0)))
-    page = _escape_md2(str(data.get("page", "")))
-    top_items = data.get("top", [])
+    page = str(data.get("page", f"latest_{kind}.html")).strip()
+    site_url = os.environ.get("DIGEST_SITE_URL", "").strip().rstrip("/")
+
+    title_map = {
+        "news": "AI Digest — Новини",
+        "tools": "AI Digest — Інструменти",
+    }
+    header = _escape_md2(title_map.get(kind, f"AI Digest — {kind}"))
 
     lines = [
-        f"📊 *AI Digest* — `{kind}`",
+        f"📊 *{header}*",
         f"Нових матеріалів: *{count}*",
-        f"Файл: `{page}`",
     ]
-    if top_items:
-        lines.append("\n*Топ матеріали:*")
-        for i, item in enumerate(top_items[:5], 1):
-            title = str(item.get("title", "?"))[:80]
-            url = str(item.get("url", "")).strip()
-            safe_title = _escape_md2(title)
-            safe_url = url.replace(")", "%29")
-            if url:
-                lines.append(f"{i}\\. [{safe_title}]({safe_url})")
-            else:
-                lines.append(f"{i}\\. {safe_title}")
+
+    if site_url:
+        target_url = f"{site_url}/{page}".replace(")", "%29")
+        lines.append(f"\n🌐 [Відкрити дайджест на сайті]({target_url})")
+    else:
+        lines.append(f"Файл: `{_escape_md2(page)}`")
+
     return "\n".join(lines)
 
 
 def notify_from_result(result_path: str = "out/run_result.json") -> None:
-    """
-    Відправляє Telegram-повідомлення з даними з result_path.
-
-    Читає TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID та (опціонально) TELEGRAM_THREAD_ID
-    з середовища. Якщо значень немає або файл не існує — повертає без помилок.
-    """
+    """Відправляє Telegram-повідомлення з даними з result_path."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id, thread_id = _resolve_chat_target()
 
@@ -98,7 +94,7 @@ def notify_from_result(result_path: str = "out/run_result.json") -> None:
         "chat_id": chat_id,
         "text": message,
         "parse_mode": "MarkdownV2",
-        "disable_web_page_preview": True,
+        "disable_web_page_preview": False,
     }
     if thread_id is not None:
         body_obj["message_thread_id"] = thread_id

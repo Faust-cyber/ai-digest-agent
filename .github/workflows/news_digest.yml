@@ -5,6 +5,9 @@ on:
     - cron: '0 7 * * 1'   # щопонеділка о 07:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,14 +33,40 @@ jobs:
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_DELAY: ${{ secrets.LLM_DELAY }}
+          DIGEST_SITE_URL: https://faust-cyber.github.io/ai-digest-agent
         run: |
           python -m src.run --kind news
 
-      - name: Upload HTML artifact
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Create portal index.html
+        run: |
+          cat << 'EOF' > out/index.html
+          <!doctype html>
+          <html lang="uk">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>AI Digest</title>
+            <style>
+              body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+              .card { background: #1e293b; padding: 2rem; border-radius: 12px; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+              a { display: block; margin: 1rem 0; padding: 0.9rem; background: #3b82f6; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
+              a:hover { background: #2563eb; }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>📊 AI Digest</h1>
+              <a href="latest_news.html">📰 Останній дайджест новин</a>
+              <a href="latest_tools.html">🛠 Останній дайджест інструментів</a>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          name: news-digest-html
-          path: out/
-          retention-days: 7
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          keep_files: true
