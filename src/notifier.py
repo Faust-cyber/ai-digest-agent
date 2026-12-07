@@ -46,7 +46,8 @@ def _build_message(data: dict) -> str:
     """Формує компактне повідомлення з посиланням на сайт."""
     kind = str(data.get("kind", "news")).strip()
     count = _escape_md2(str(data.get("count", 0)))
-    page = str(data.get("page", f"latest_{kind}.html")).strip()
+    raw_page = str(data.get("page", f"latest_{kind}.html")).strip()
+    page_name = os.path.basename(raw_page) or f"latest_{kind}.html"
     site_url = os.environ.get("DIGEST_SITE_URL", "").strip().rstrip("/")
 
     title_map = {
@@ -61,13 +62,12 @@ def _build_message(data: dict) -> str:
     ]
 
     if site_url:
-        target_url = f"{site_url}/{page}".replace(")", "%29")
+        target_url = f"{site_url}/{page_name}".replace(")", "%29")
         lines.append(f"\n🌐 [Відкрити дайджест на сайті]({target_url})")
     else:
-        lines.append(f"Файл: `{_escape_md2(page)}`")
+        lines.append(f"Файл: `{_escape_md2(page_name)}`")
 
     return "\n".join(lines)
-
 
 def notify_from_result(result_path: str = "out/run_result.json") -> None:
     """Відправляє Telegram-повідомлення з даними з result_path."""

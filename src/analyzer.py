@@ -163,11 +163,14 @@ def _analyze_one(item: Item, cfg: dict) -> dict:
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             return _call_llm(item, cfg)
-        except Exception as e:  # таймаут, HTTP, битий JSON, нема choices...
+        except Exception as e:
             last_err = e
+            msg = str(e)
+            is_429 = "429" in msg
+            pause = 15.0 if is_429 else RETRY_PAUSE
             log.warning("  спроба %d/%d невдала: %s", attempt, MAX_ATTEMPTS, e)
             if attempt < MAX_ATTEMPTS:
-                time.sleep(RETRY_PAUSE)
+                time.sleep(pause)
     raise RuntimeError(f"{type(last_err).__name__}: {last_err}")
 
 
@@ -176,19 +179,31 @@ def analyze(items: list[Item]) -> list[Item]:
     cfg = _config()
     total = len(items)
     stats = {"ok": 0, "rejected": 0, "failed": 0}
+    consecutive_429 = 0
     log.info("Аналіз: %d елементів, модель=%s, endpoint=%s", total, cfg["model"], cfg["base_url"])
 
     for n, item in enumerate(items, 1):
         try:
             res = _analyze_one(item, cfg)
+            consecutive_429 = 0
             status = "ok" if res.pop("ok") else "rejected"
             item.analysis = _make_analysis(status, **res)
             log.info("[%d/%d] %s | rel=%d | %s", n, total, status, res["relevance"], item.title[:60])
+            stats[status] += 1
         except Exception as e:
+            err_str = str(e)
             status = "failed"
-            item.analysis = _make_analysis("failed", error=str(e)[:300])
+            item.analysis = _make_analysis("failed", error=err_str[:300])
             log.error("[%d/%d] failed | %s | %s", n, total, item.title[:60], e)
-        stats[status] += 1
+            stats[status] += 1
+
+            if "429" in err_str:
+                consecutive_429 += 1
+                if consecutive_429 >= 3:
+                    log.warning("Зловили 3 рази 429 поспіль — зупиняємо LLM-аналіз, щоб зберегти ліміт.")
+                    break
+            else:
+                consecutive_429 = 0
 
         if n < total:
             time.sleep(cfg["delay"])
