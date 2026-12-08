@@ -1,7 +1,6 @@
 """HTML-рендерер дайджесту на базі Jinja2."""
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -59,11 +58,14 @@ def render(
     template = env.get_template(template_name)
 
     context = {
-        "items": items,          # list[dict] — шаблон звертається через item["field"]
-        "kind": kind,            # рядок 'news' або 'tools'
-        "health": health,        # dict[str, dict]
+        "items": items,              # list[dict] — шаблон звертається через item["field"]
+        "kind": kind,                # рядок 'news' або 'tools'
+        "health": health,            # dict[str, dict]
         "date": date_str,
         "updated_at": datetime.now(timezone.utc),
+        "news_url": "latest_news.html",
+        "tools_url": "latest_tools.html",
+        "portal_url": "index.html",
     }
 
     html_content = template.render(**context)
