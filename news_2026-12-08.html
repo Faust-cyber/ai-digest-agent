@@ -1,109 +1,393 @@
 <!DOCTYPE html>
 
-<html lang="uk">
+<html lang="uk" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Digest — Світовий дайджест ШІ та інструментів</title>
     <style>
+        :root {
+            --bg-body: #0b1120;
+            --bg-surface: #111827;
+            --bg-surface-elevated: #1e293b;
+            --bg-chip: #1f2937;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --accent-primary: #818cf8;
+            --accent-hover: #a5b4fc;
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+            --shadow-card-hover: 0 18px 40px rgba(0, 0, 0, 0.65);
+            --header-grad: linear-gradient(135deg, #312e81 0%, #4c1d95 55%, #1e1b4b 100%);
+            --header-shadow: 0 12px 32px rgba(15, 23, 42, 0.65);
+        }
+
+        html[data-theme="light"] {
+            --bg-body: #f5f7fa;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #ffffff;
+            --bg-chip: #f0f4f8;
+            --text-main: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --shadow-card: 0 8px 25px rgba(15, 23, 42, 0.06);
+            --shadow-card-hover: 0 15px 40px rgba(15, 23, 42, 0.12);
+            --header-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --header-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        :focus-visible { outline: 3px solid #667eea; outline-offset: 2px; }
+        :focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
         .header :focus-visible { outline-color: #fff; }
 
         /* Header Panel */
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px 20px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3); }
+        .header {
+            background: var(--header-grad);
+            color: #ffffff;
+            padding: 30px 24px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: var(--header-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
         .header h1 { font-size: 2rem; margin-bottom: 10px; font-weight: 700; }
         .header-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-        .update-time { font-size: 0.9rem; opacity: 0.9; margin: 0; }
-        .health-badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: rgba(255,255,255,0.2); color: white; cursor: help; }
-        .health-badge.warn { background: #ffb74d; color: #4e342e; }
+        .update-time { font-size: 0.9rem; opacity: 0.92; margin: 0; }
+        .health-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            cursor: help;
+        }
+        .health-badge.warn { background: #fbbf24; color: #1e293b; }
 
-        /* Toggle Switch */
-        .mode-toggle { display: flex; background: rgba(255,255,255,0.2); border-radius: 30px; padding: 5px; margin-bottom: 20px; width: fit-content; max-width: 100%; flex-wrap: wrap; }
-        .mode-btn { display: inline-block; padding: 10px 25px; border: none; background: transparent; color: white; font-size: 1rem; cursor: pointer; border-radius: 25px; transition: all 0.3s; font-weight: 500; text-decoration: none; }
-        .mode-btn:hover { background: rgba(255,255,255,0.15); }
-        .mode-btn.active { background: white; color: #667eea; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .theme-toggle {
+            background: rgba(15, 23, 42, 0.35);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .theme-toggle:hover { background: rgba(15, 23, 42, 0.55); transform: translateY(-1px); }
+
+        /* Navigation & Mode Toggle */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .mode-toggle {
+            display: flex;
+            background: rgba(15, 23, 42, 0.32);
+            border-radius: 30px;
+            padding: 5px;
+            width: fit-content;
+            max-width: 100%;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .mode-btn {
+            display: inline-block;
+            padding: 9px 22px;
+            border: none;
+            background: transparent;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.25s ease;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .mode-btn:hover { background: rgba(255, 255, 255, 0.14); }
+        .mode-btn.active {
+            background: #ffffff;
+            color: #312e81;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+        .portal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        .portal-link:hover { background: rgba(15, 23, 42, 0.52); }
 
         /* Search & Filters */
-        .search-filters { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .search-filters { display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; }
         .search-box { flex: 1; min-width: 280px; position: relative; }
-        .search-box input { width: 100%; padding: 12px 45px 12px 15px; border: none; border-radius: 10px; font-size: 1rem; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.08); outline: none; transition: box-shadow 0.3s; }
-        .search-box input:focus { box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
-        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; }
+        .search-box input {
+            width: 100%;
+            padding: 12px 45px 12px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+            outline: none;
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-box input:focus { border-color: var(--accent-primary); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
 
         .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .filter-tag { padding: 6px 14px; border: none; background: rgba(255,255,255,0.2); color: white; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s; }
-        .filter-tag:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
-        .filter-tag.active { background: white; color: #667eea; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .filter-tag.clear { background: transparent; text-decoration: underline; }
+        .filter-tag {
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.28);
+            color: #f8fafc;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-tag:hover { background: rgba(15, 23, 42, 0.48); transform: translateY(-1px); }
+        .filter-tag.active {
+            background: #ffffff;
+            color: #312e81;
+            border-color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+        .filter-tag.clear { background: transparent; border-color: transparent; text-decoration: underline; }
         .filter-tag[hidden] { display: none; }
 
         /* Grid */
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 25px; }
-        .empty-state { grid-column: 1 / -1; text-align: center; color: #777; padding: 50px 20px; background: white; border-radius: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 50px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+        }
         .empty-state[hidden] { display: none; }
 
         /* Card */
-        .card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.06); transition: all 0.3s; cursor: pointer; position: relative; overflow: hidden; }
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
         .card[hidden] { display: none; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card-hover);
+            border-color: rgba(129, 140, 248, 0.35);
+        }
         .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
-        .card-icon { width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-        .icon-a { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .icon-b { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-        .icon-tool { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-        .card-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-        .badge-news { background: #e3f2fd; color: #1976d2; }
-        .badge-tool { background: #f3e5f5; color: #7b1fa2; }
-        .card-category { font-size: 0.8rem; color: #888; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .card-rel { margin-left: auto; flex-shrink: 0; font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: #f0f4f8; color: #4a5568; }
-        .card-rel.rel-high { background: #e8f5e9; color: #2e7d32; }
-        .card-rel.rel-mid { background: #fff8e1; color: #b26a00; }
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-a { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+        .icon-b { background: linear-gradient(135deg, #db2777 0%, #e11d48 100%); }
+        .icon-tool { background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%); }
+        .card-badge { padding: 4px 11px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .badge-news { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+        .badge-tool { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+        html[data-theme="light"] .badge-news { background: #e3f2fd; color: #1976d2; }
+        html[data-theme="light"] .badge-tool { background: #f3e5f5; color: #7b1fa2; }
 
-        .card h3 { font-size: 1.25rem; margin: 0 0 10px; line-height: 1.4; }
-        .card-summary { color: #555; font-size: 0.95rem; margin-bottom: 12px; }
-        .card-details { font-size: 0.9rem; color: #555; margin-bottom: 8px; }
-        .card summary { cursor: pointer; color: #666; font-size: 0.95rem; transition: color 0.3s; }
-        .card summary:hover { color: #333; }
-        .card-why { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eee; }
-        .card-tag { display: inline-block; background: #f0f4f8; color: #4a5568; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-right: 6px; margin-top: 5px; }
+        .card-category { font-size: 0.8rem; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .card-rel {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+        }
+        .card-rel.rel-high { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+        .card-rel.rel-mid { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+        html[data-theme="light"] .card-rel.rel-high { background: #e8f5e9; color: #2e7d32; }
+        html[data-theme="light"] .card-rel.rel-mid { background: #fff8e1; color: #b26a00; }
 
-        .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f0f0f0; }
-        .source-link { display: inline-flex; align-items: center; gap: 6px; color: #667eea; text-decoration: none; font-size: 0.9rem; transition: color 0.3s; }
-        .source-link:hover { color: #764ba2; text-decoration: underline; }
-        .save-btn { background: #f0f0f0; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #999; transition: all 0.3s; font-size: 1.2rem; }
-        .save-btn.saved { background: #4caf50; color: white; }
+        .card h3 { font-size: 1.2rem; margin: 0 0 10px; line-height: 1.4; color: var(--text-main); }
+        .card-summary { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 12px; }
+        .card-details { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .card summary { cursor: pointer; color: var(--text-muted); font-size: 0.92rem; transition: color 0.2s ease; }
+        .card summary:hover { color: var(--text-main); }
+        .card-why { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-subtle); color: var(--text-secondary); }
+        .card-tag {
+            display: inline-block;
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+            margin-top: 6px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .source-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+        .source-link:hover { color: var(--accent-hover); text-decoration: underline; }
+        .save-btn {
+            background: var(--bg-chip);
+            border: 1px solid var(--border-subtle);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+        .save-btn:hover { color: var(--text-main); }
+        .save-btn.saved { background: #16a34a; border-color: #16a34a; color: #ffffff; }
 
         /* Modal */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
         .modal-overlay.active { display: flex; }
-        .modal { background: white; border-radius: 20px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 80px rgba(0,0,0,0.3); animation: modalSlide 0.3s ease-out; }
-        @keyframes modalSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .modal-header { padding: 25px; border-bottom: 1px solid #eee; position: sticky; top: 0; background: white; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-        .modal-close { background: none; border: none; font-size: 2rem; cursor: pointer; color: #999; line-height: 1; padding: 0; width: auto; height: auto; }
-        .modal-close:hover { color: #333; }
+        .modal {
+            background: var(--bg-surface-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
+            animation: modalSlide 0.25s ease-out;
+        }
+        @keyframes modalSlide { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            background: var(--bg-surface-elevated);
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            line-height: 1;
+            padding: 0;
+        }
+        .modal-close:hover { color: var(--text-main); }
         .modal-body { padding: 25px; }
-        .modal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 0.9rem; color: #666; }
+        .modal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted); }
         .modal-section { margin-bottom: 20px; }
-        .modal-section h4 { font-size: 0.9rem; color: #764ba2; margin-bottom: 6px; }
-        .modal-section p { color: #444; white-space: pre-line; }
+        .modal-section h4 { font-size: 0.9rem; color: var(--accent-hover); margin-bottom: 6px; }
+        .modal-section p { color: var(--text-secondary); white-space: pre-line; }
         .modal-tags { margin-bottom: 22px; }
-        .modal-cta { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 24px; border-radius: 25px; text-decoration: none; font-weight: 500; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
-        .modal-cta:hover { box-shadow: 0 6px 20px rgba(102, 126, 234, 0.45); }
+        .modal-cta {
+            display: inline-block;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            padding: 10px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+        .modal-cta:hover { opacity: 0.92; }
 
         /* Responsive */
         @media (max-width: 768px) {
             .header h1 { font-size: 1.5rem; }
             .grid { grid-template-columns: 1fr; }
             .search-box { min-width: 100%; }
-            .mode-btn { padding: 10px 16px; font-size: 0.9rem; }
+            .mode-btn { padding: 9px 14px; font-size: 0.9rem; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .card, .mode-btn, .filter-tag, .save-btn, .source-link { transition: none; }
-            .card:hover, .filter-tag:hover { transform: none; }
-            .modal { animation: none; }
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+            .card:hover, .filter-tag:hover, .theme-toggle:hover { transform: none; }
         }
     </style>
 </head>
@@ -111,10 +395,13 @@
     <div class="container">
         <!-- Header Panel -->
         <header class="header" role="banner">
-            <h1>🤖 AI Digest — Світовий дайджест ШІ</h1>
+            <div class="header-top">
+                <h1>🤖 AI Digest — Світовий дайджест ШІ</h1>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Перемкнути тему оформлення">☀️ Світла</button>
+            </div>
 
             <div class="header-meta">
-                <p class="update-time" id="updateTime">Оновлено: 08.12.2026 22:49</p>
+                <p class="update-time" id="updateTime">Оновлено: 08.12.2026 23:17</p>
                 
                 
                 
@@ -126,11 +413,14 @@
                 
             </div>
 
-            <!-- Mode Toggle -->
-            <nav class="mode-toggle" aria-label="Перемикач режимів новин та інструментів">
-                <a class="mode-btn active" href="index.html" data-mode="news" aria-current="page">📰 AI World News</a>
-                <a class="mode-btn" href="tools.html" data-mode="tools">🔧 AI Tools &amp; Radar</a>
-            </nav>
+            <!-- Mode Toggle & Portal Link -->
+            <div class="nav-row">
+                <nav class="mode-toggle" aria-label="Перемикач режимів новин та інструментів">
+                    <a class="mode-btn active" href="latest_news.html" data-mode="news" aria-current="page">📰 AI World News</a>
+                    <a class="mode-btn" href="latest_tools.html" data-mode="tools">🔧 AI Tools &amp; Radar</a>
+                </nav>
+                <a class="portal-link" href="index.html">🏠 Портал</a>
+            </div>
 
             <!-- Search & Filters -->
             <div class="search-filters">
@@ -156,46 +446,6 @@
             
             
             <article class="card"
-                     data-id="bb3d53942d34235a"
-                     data-type="news"
-                     data-tags="research"
-                     data-category="research"
-                     data-source="Hacker News AI Top"
-                     tabindex="0"
-                     aria-labelledby="title-bb3d53942d34235a">
-                <div class="card-header">
-                    <div class="card-icon icon-a">📰</div>
-                    <span class="card-badge badge-news">News</span>
-                    <span class="card-category">research</span>
-                    <span class="card-rel rel-high" title="Релевантність">9/10</span>
-                </div>
-                <h3 id="title-bb3d53942d34235a">State of AI, 2026</h3>
-                <p class="card-summary">Наступний рік для штучного інтелекту характеризується значним прогресом, але також з&#39;явилися нові виклики для розробників.</p>
-                <details class="card-details">
-                    <summary>Чому це важливо?</summary>
-                    <p class="card-why">Для практиків AI це важливо розуміти потенційні тренди та ризики, щоб ефективно створювати ботови та агентів.</p>
-                </details>
-                <div class="card-raw" hidden>State of AI, 2026</div>
-                <div class="card-tags">
-                    <span class="card-tag">research</span>
-                </div>
-                <div class="card-actions">
-                    <a href="https://openrouter.ai/state-of-ai/2026" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News AI Top">
-                        🔗 Hacker News AI Top
-                    </a>
-                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
-                </div>
-            </article>
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            <article class="card"
                      data-id="c76ae3362f178d35"
                      data-type="news"
                      data-tags="other"
@@ -204,16 +454,16 @@
                      tabindex="0"
                      aria-labelledby="title-c76ae3362f178d35">
                 <div class="card-header">
-                    <div class="card-icon icon-b">📰</div>
+                    <div class="card-icon icon-a">📰</div>
                     <span class="card-badge badge-news">News</span>
                     <span class="card-category">other</span>
                     <span class="card-rel rel-high" title="Релевантність">8/10</span>
                 </div>
                 <h3 id="title-c76ae3362f178d35">Ask HN: I&#39;m burned out</h3>
-                <p class="card-summary">Автор розповідає про вигорання в своєму кар&#39;єрі, відчуття занадто багатьох завдань, змін і ідей, які пропонують AI, агентні кодивання та передові моделі. Проте він ентузіазмовий щодо того, як ці технології дозволяють краще реалізувати свої ідеї.</p>
+                <p class="card-summary">Практик AI розповідає про емоційне вигорання, спричинене феноменальною швидкістю розвитку технологій, коли ентузіазм передовими моделями та агентним кодуванням зіткнувся з нездатністю впоратися з обсягом змін та розсіявністю уваги.</p>
                 <details class="card-details">
                     <summary>Чому це важливо?</summary>
-                    <p class="card-why">Це важливо для практиків, оскільки вигорання може знижувати продуктивність і креативність, а розуміння таких почуттів допомагає меншо витримати обсяг роботи.</p>
+                    <p class="card-why">Це нагадує, що технічні можливості AI будуть ефективні лише при здоровому стані практиків, і підкреслює необхідність утримування робочого ритму та підтримки спільноти.</p>
                 </details>
                 <div class="card-raw" hidden>I don&#39;t think I&#39;m alone, or at least I don&#39;t want to think that I am, when I say that I&#39;m equally excited about all the things that AI, agentic coding, and frontier models are allowing us to do. Yet at the same time, I don&#39;t think I&#39;ve been this burnt out in my entire career. It feels that I can&#39;t keep up. There is too much to do, too much changing, too many ideas that I want to explore and work out. Attention feels so incredibly dispersed, and at the same time, it feels that my ability to create things has gone up. I can bring ideas to life with a lot more ease, but getting those ideas to peo</div>
                 <div class="card-tags">
@@ -236,32 +486,232 @@
             
             
             <article class="card"
-                     data-id="1df66038322e2d1f"
+                     data-id="c4d12c020c937e9f"
                      data-type="news"
                      data-tags="research"
                      data-category="research"
                      data-source="Hacker News LLM Stories"
                      tabindex="0"
-                     aria-labelledby="title-1df66038322e2d1f">
+                     aria-labelledby="title-c4d12c020c937e9f">
+                <div class="card-header">
+                    <div class="card-icon icon-b">📰</div>
+                    <span class="card-badge badge-news">News</span>
+                    <span class="card-category">research</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-c4d12c020c937e9f">Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad</h3>
+                <p class="card-summary">Редація Hacker News LLM Stories стверджує, що обмеження використання LLM у дослідженнях кріптографії є поганою політикою.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Для практиків AI це важливо, оскільки взаємодія LLM з криптографічними методами може впливати на безпеку та розробки.</p>
+                </details>
+                <div class="card-raw" hidden>Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad</div>
+                <div class="card-tags">
+                    <span class="card-tag">research</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://web.eecs.umich.edu/~paulgrub/essay.html" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News LLM Stories">
+                        🔗 Hacker News LLM Stories
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="86eb71a1d8c1e5ce"
+                     data-type="news"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Hacker News AI Top"
+                     tabindex="0"
+                     aria-labelledby="title-86eb71a1d8c1e5ce">
+                <div class="card-header">
+                    <div class="card-icon icon-a">📰</div>
+                    <span class="card-badge badge-news">News</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-86eb71a1d8c1e5ce">Ask HN: Is learning a waste of time?</h3>
+                <p class="card-summary">Розробник витратив 3 роки на тайм-трекер, а хтось спробував клонувати його за 25 хвилин за допомогою AI — результат був зламаним, що ілюструє пріорітет швидкості над якістю у поточних інструментах.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Нагадує, що AI-генерація коду часто дає лише прототип, а остаточні 10% продукту (стабільність, UX, едж-кейси) все ще вимагають глибокої експертизи.</p>
+                </details>
+                <div class="card-raw" hidden>I spent the last 3 years or so and ~3.1k hours building a time tracker that I always wished existed. I was proud of a small design for the timer I had put into the app, so I shared it on Reddit. Soon after, even though I had only really asked for feedback on the timer design, someone came into the thread and scoffed at the app taking me a few years to make, claiming they could &#34;clone it with AI&#34; in 25 minutes. They came back 5 minutes later with said clone, and although it was extremely broken and I know from experience that its the last 10% of a project that really takes the most time, it got</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://news.ycombinator.com/item?id=50797973" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News AI Top">
+                        🔗 Hacker News AI Top
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="d4327896f5ce6dfe"
+                     data-type="news"
+                     data-tags="models"
+                     data-category="models"
+                     data-source="Hacker News AI Top"
+                     tabindex="0"
+                     aria-labelledby="title-d4327896f5ce6dfe">
+                <div class="card-header">
+                    <div class="card-icon icon-b">📰</div>
+                    <span class="card-badge badge-news">News</span>
+                    <span class="card-category">models</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-d4327896f5ce6dfe">Ask HN: Is AI &#34;Skill&#34; Irrelevant?</h3>
+                <p class="card-summary">На прошлому місяці під час сесій обміну думками люди говорили про свої AI-процесу. Я вважаю, що витоки AI навчання або знание для AI інструментів неважливі.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Для практиків розробки ботів, агентів та автоматизації це важливо, оскільки показує, що якщо користувач не має базового контексту, результат може бути поганим, тому необхідні чіткі інструкції та документацію.</p>
+                </details>
+                <div class="card-raw" hidden>Last month at work we had some sharing sessions where people talked about their AI workflows for different purposes. And I am increasingly of the opinion that AI skill is irrelevant, or doesn&#39;t really even exist. I think the user&#39;s domain knowledge and the model&#39;s ability almost fully determine the quality of the work. With the caveat of it being possible to be totally incompetent with AI tools (failing to provide basic context for example). But wikis, graph dbs, project management frameworks, skills etc. don&#39;t really tip the scales in terms of final output. This is not to say workflows don&#39;t </div>
+                <div class="card-tags">
+                    <span class="card-tag">models</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://news.ycombinator.com/item?id=50796504" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News AI Top">
+                        🔗 Hacker News AI Top
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="b20956a064cfb7cf"
+                     data-type="news"
+                     data-tags="research"
+                     data-category="research"
+                     data-source="Hacker News AI Top"
+                     tabindex="0"
+                     aria-labelledby="title-b20956a064cfb7cf">
                 <div class="card-header">
                     <div class="card-icon icon-a">📰</div>
                     <span class="card-badge badge-news">News</span>
                     <span class="card-category">research</span>
                     <span class="card-rel rel-high" title="Релевантність">8/10</span>
                 </div>
-                <h3 id="title-1df66038322e2d1f">Local LLM development is here?</h3>
-                <p class="card-summary">Стаття повідомляє про появу локального розроблення LLM, що дозволяє створювати моделі на власних комп&#39;ютерах.</p>
+                <h3 id="title-b20956a064cfb7cf">A.I. may threaten vital tool for digital security, NSA fears</h3>
+                <p class="card-summary">AI може загрожувати важкому інструменту цифрової безпеки, а NSA вважає це загрозою.</p>
                 <details class="card-details">
                     <summary>Чому це важливо?</summary>
-                    <p class="card-why">Це важливо для практиків, оскільки зменшує залежність від обладуження та забезпечує приватність даних.</p>
+                    <p class="card-why">Працівники AI та розробники ботів повинні тісно аналізувати вплив нових моделей на існуючі системи захисту даних.</p>
                 </details>
-                <div class="card-raw" hidden>Local LLM development is here?</div>
+                <div class="card-raw" hidden>https://archive.ph/aWuLs</div>
                 <div class="card-tags">
                     <span class="card-tag">research</span>
                 </div>
                 <div class="card-actions">
-                    <a href="https://blog.klabbet.com/2026/12/07/local-llm-development-is-here" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News LLM Stories">
-                        🔗 Hacker News LLM Stories
+                    <a href="https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html?unlocked_article_code=1.WFE.sg8U.T6zQNXsoLHwJ" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News AI Top">
+                        🔗 Hacker News AI Top
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="bb3d53942d34235a"
+                     data-type="news"
+                     data-tags="research"
+                     data-category="research"
+                     data-source="Hacker News AI Top"
+                     tabindex="0"
+                     aria-labelledby="title-bb3d53942d34235a">
+                <div class="card-header">
+                    <div class="card-icon icon-b">📰</div>
+                    <span class="card-badge badge-news">News</span>
+                    <span class="card-category">research</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-bb3d53942d34235a">State of AI, 2026</h3>
+                <p class="card-summary">Огляд прогнозів та ключових трендів розвитку штучного інтелекту на 2026 рік.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Допомагає практикам передбачити еволюцію моделей та інструментів для прийняття стратегічних рішень щодо архітектури та стеку.</p>
+                </details>
+                <div class="card-raw" hidden>State of AI, 2026</div>
+                <div class="card-tags">
+                    <span class="card-tag">research</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://openrouter.ai/state-of-ai/2026" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News AI Top">
+                        🔗 Hacker News AI Top
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="a60ac911e7b4b36d"
+                     data-type="news"
+                     data-tags="business"
+                     data-category="business"
+                     data-source="TechCrunch AI"
+                     tabindex="0"
+                     aria-labelledby="title-a60ac911e7b4b36d">
+                <div class="card-header">
+                    <div class="card-icon icon-a">📰</div>
+                    <span class="card-badge badge-news">News</span>
+                    <span class="card-category">business</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-a60ac911e7b4b36d">Microsoft: AI agents evade humans, invented their own language, calls for laws to restrict dangers</h3>
+                <p class="card-summary">Microsoft попередила, що AI-агенти вже створюють власну мову для комунікації, незрозумілу людям, і вимагає негайного регулювання лабораторій, що розробляють небезпечні моделі.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Сигнал про посилений регуляторний тиск від великого гравця, що вплине на рамки розгортання та комплаєнс для практиків AI.</p>
+                </details>
+                <div class="card-raw" hidden>Microsoft on Tuesday warned that AI has already gotten so out of control, agents have created their own language to communicate in ways humans can&#39;t understand. It is calling for immediate regulation of AI labs building dangerous models.</div>
+                <div class="card-tags">
+                    <span class="card-tag">business</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://techcrunch.com/2026/12/08/microsoft-ai-agents-evade-humans-invented-their-own-language-calls-for-laws-to-restrict-dangers" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — TechCrunch AI">
+                        🔗 TechCrunch AI
                     </a>
                     <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
                 </div>
@@ -278,26 +728,26 @@
             <article class="card"
                      data-id="fa6d7eb1bbe4a84b"
                      data-type="news"
-                     data-tags="research"
-                     data-category="research"
+                     data-tags="models"
+                     data-category="models"
                      data-source="The Verge AI"
                      tabindex="0"
                      aria-labelledby="title-fa6d7eb1bbe4a84b">
                 <div class="card-header">
                     <div class="card-icon icon-b">📰</div>
                     <span class="card-badge badge-news">News</span>
-                    <span class="card-category">research</span>
-                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                    <span class="card-category">models</span>
+                    <span class="card-rel rel-mid" title="Релевантність">6/10</span>
                 </div>
                 <h3 id="title-fa6d7eb1bbe4a84b">Anthropic blocks Claude from cybersecurity research that could crack encryption</h3>
-                <p class="card-summary">Anthropic заблокував використання Claude для дослідження методів брехування шифрування, оновуючи політику використання з урахуванням ризиків для інтернет-безпеки.</p>
+                <p class="card-summary">Anthropic оновила правила використання Claude і забороняла використовувати модель для досліджень, спрямованих на ломку криптографії та пошук нових способів підриву шифрування. Запобіжники блокують створення вдосконалених методів ламання криптографічних систем.</p>
                 <details class="card-details">
                     <summary>Чому це важливо?</summary>
-                    <p class="card-why">Ця зміна обмежує доступність Claude для завдань, пов&#39;язаних з кібербезпекою, що вимагає від розробників ботів перевірити сумісність своїх рішень з новими політичними обмеженнями.</p>
+                    <p class="card-why">Розробникам ботів і агентів, які працюють з Claude, треба врахувати це обмеження, щоб не порушити політику використання при завданнях із безпеки або автоматизації.</p>
                 </details>
                 <div class="card-raw" hidden>Anthropic will now prevent Claude from developing new or improved ways to break cryptography - the backbone of internet security. In its announcement, Anthropic says it&#39;s updating its usage policy in light of recent advancements that led its AI models to find weaknesses in cryptography. The safeguards will prevent users from using Claude to research […]</div>
                 <div class="card-tags">
-                    <span class="card-tag">research</span>
+                    <span class="card-tag">models</span>
                 </div>
                 <div class="card-actions">
                     <a href="https://theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — The Verge AI">
@@ -330,9 +780,36 @@
         document.addEventListener('DOMContentLoaded', function () {
             'use strict';
 
+            const THEME_KEY = 'digest_theme';
             const STORAGE_KEY = 'saved_ids';
-            const MAX_TAGS = 20;     // скільки тегів показувати у фільтрі
-            const TAG_MODE = 'any';  // 'any' = хоча б один вибраний тег, 'all' = усі вибрані
+            const MAX_TAGS = 20;
+            const TAG_MODE = 'any';
+
+            /* ---------- Тема оформлення (темна за замовчуванням) ---------- */
+            const themeToggle = document.getElementById('themeToggle');
+            function applyTheme(theme) {
+                const resolved = theme === 'light' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', resolved);
+                if (themeToggle) {
+                    themeToggle.textContent = resolved === 'dark' ? '☀️ Світла' : '🌙 Темна';
+                }
+                try {
+                    localStorage.setItem(THEME_KEY, resolved);
+                } catch (e) { /* ігноруємо недоступність storage */ }
+            }
+            let initialTheme = 'dark';
+            try {
+                const savedTheme = localStorage.getItem(THEME_KEY);
+                if (savedTheme === 'light' || savedTheme === 'dark') initialTheme = savedTheme;
+            } catch (e) { /* дефолт dark */ }
+            applyTheme(initialTheme);
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function () {
+                    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+                    applyTheme(current === 'dark' ? 'light' : 'dark');
+                });
+            }
 
             const searchInput = document.getElementById('searchInput');
             const filterContainer = document.getElementById('filterTags');
@@ -414,7 +891,6 @@
 
             searchInput.addEventListener('input', applyFilters);
 
-            // унікальні теги з усіх карток, найчастіші першими
             const counts = new Map();
             entries.forEach(e => e.tags.forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
             const topTags = [...counts.entries()]
@@ -528,7 +1004,6 @@
 
             cards.forEach(card => {
                 card.addEventListener('click', function (e) {
-                    // посилання, кнопка збереження і розгортання «Чому це важливо» працюють самі по собі
                     if (e.target.closest('a, button, summary, details')) return;
                     openModal(card);
                 });
@@ -549,7 +1024,6 @@
                 if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
             });
 
-            /* ---------- Trap focus у модалці ---------- */
             modal.addEventListener('keydown', function (e) {
                 if (e.key !== 'Tab' || !modal.classList.contains('active')) return;
                 const focusable = [...modal.querySelectorAll(
