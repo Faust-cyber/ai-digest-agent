@@ -10,9 +10,9 @@ from src.models import Analysis, Item
 
 log = logging.getLogger(__name__)
 
-MAX_TO_LLM = 40       # скільки елементів максимум віддаємо в LLM за запуск
-MAX_IN_DIGEST = 25    # скільки максимум у дайджесті
-MIN_RELEVANCE = 6
+MAX_TO_LLM = int(os.getenv("LLM_MAX_ITEMS", "15"))     # скільки елементів максимум віддаємо в LLM за запуск
+MAX_IN_DIGEST = int(os.getenv("MAX_IN_DIGEST", "15"))  # скільки максимум у дайджесті
+MIN_RELEVANCE = int(os.getenv("MIN_RELEVANCE", "6"))
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
