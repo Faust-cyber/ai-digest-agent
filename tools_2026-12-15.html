@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Digest — Світовий дайджест ШІ та інструментів</title>
+    <style>
+        :root {
+            --bg-body: #0b1120;
+            --bg-surface: #111827;
+            --bg-surface-elevated: #1e293b;
+            --bg-chip: #1f2937;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --accent-primary: #818cf8;
+            --accent-hover: #a5b4fc;
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+            --shadow-card-hover: 0 18px 40px rgba(0, 0, 0, 0.65);
+            --header-grad: linear-gradient(135deg, #312e81 0%, #4c1d95 55%, #1e1b4b 100%);
+            --header-shadow: 0 12px 32px rgba(15, 23, 42, 0.65);
+        }
+
+        html[data-theme="light"] {
+            --bg-body: #f5f7fa;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #ffffff;
+            --bg-chip: #f0f4f8;
+            --text-main: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --shadow-card: 0 8px 25px rgba(15, 23, 42, 0.06);
+            --shadow-card-hover: 0 15px 40px rgba(15, 23, 42, 0.12);
+            --header-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --header-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        :focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+        .header :focus-visible { outline-color: #fff; }
+
+        /* Header Panel */
+        .header {
+            background: var(--header-grad);
+            color: #ffffff;
+            padding: 30px 24px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: var(--header-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .header h1 { font-size: 2rem; margin-bottom: 10px; font-weight: 700; }
+        .header-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .update-time { font-size: 0.9rem; opacity: 0.92; margin: 0; }
+        .health-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            cursor: help;
+        }
+        .health-badge.warn { background: #fbbf24; color: #1e293b; }
+
+        .theme-toggle {
+            background: rgba(15, 23, 42, 0.35);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .theme-toggle:hover { background: rgba(15, 23, 42, 0.55); transform: translateY(-1px); }
+
+        /* Navigation & Mode Toggle */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .mode-toggle {
+            display: flex;
+            background: rgba(15, 23, 42, 0.32);
+            border-radius: 30px;
+            padding: 5px;
+            width: fit-content;
+            max-width: 100%;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .mode-btn {
+            display: inline-block;
+            padding: 9px 22px;
+            border: none;
+            background: transparent;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.25s ease;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .mode-btn:hover { background: rgba(255, 255, 255, 0.14); }
+        .mode-btn.active {
+            background: #ffffff;
+            color: #312e81;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+        .portal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        .portal-link:hover { background: rgba(15, 23, 42, 0.52); }
+
+        /* Search & Filters */
+        .search-filters { display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 280px; position: relative; }
+        .search-box input {
+            width: 100%;
+            padding: 12px 45px 12px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+            outline: none;
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-box input:focus { border-color: var(--accent-primary); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .filter-tag {
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.28);
+            color: #f8fafc;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-tag:hover { background: rgba(15, 23, 42, 0.48); transform: translateY(-1px); }
+        .filter-tag.active {
+            background: #ffffff;
+            color: #312e81;
+            border-color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+        .filter-tag.clear { background: transparent; border-color: transparent; text-decoration: underline; }
+        .filter-tag[hidden] { display: none; }
+
+        /* Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 50px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+        }
+        .empty-state[hidden] { display: none; }
+
+        /* Card */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .card[hidden] { display: none; }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card-hover);
+            border-color: rgba(129, 140, 248, 0.35);
+        }
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-a { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+        .icon-b { background: linear-gradient(135deg, #db2777 0%, #e11d48 100%); }
+        .icon-tool { background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%); }
+        .card-badge { padding: 4px 11px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .badge-news { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+        .badge-tool { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+        html[data-theme="light"] .badge-news { background: #e3f2fd; color: #1976d2; }
+        html[data-theme="light"] .badge-tool { background: #f3e5f5; color: #7b1fa2; }
+
+        .card-category { font-size: 0.8rem; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .card-rel {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+        }
+        .card-rel.rel-high { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+        .card-rel.rel-mid { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+        html[data-theme="light"] .card-rel.rel-high { background: #e8f5e9; color: #2e7d32; }
+        html[data-theme="light"] .card-rel.rel-mid { background: #fff8e1; color: #b26a00; }
+
+        .card h3 { font-size: 1.2rem; margin: 0 0 10px; line-height: 1.4; color: var(--text-main); }
+        .card-summary { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 12px; }
+        .card-details { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .card summary { cursor: pointer; color: var(--text-muted); font-size: 0.92rem; transition: color 0.2s ease; }
+        .card summary:hover { color: var(--text-main); }
+        .card-why { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-subtle); color: var(--text-secondary); }
+        .card-tag {
+            display: inline-block;
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+            margin-top: 6px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .source-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+        .source-link:hover { color: var(--accent-hover); text-decoration: underline; }
+        .save-btn {
+            background: var(--bg-chip);
+            border: 1px solid var(--border-subtle);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+        .save-btn:hover { color: var(--text-main); }
+        .save-btn.saved { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-surface-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
+            animation: modalSlide 0.25s ease-out;
+        }
+        @keyframes modalSlide { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            background: var(--bg-surface-elevated);
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            line-height: 1;
+            padding: 0;
+        }
+        .modal-close:hover { color: var(--text-main); }
+        .modal-body { padding: 25px; }
+        .modal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted); }
+        .modal-section { margin-bottom: 20px; }
+        .modal-section h4 { font-size: 0.9rem; color: var(--accent-hover); margin-bottom: 6px; }
+        .modal-section p { color: var(--text-secondary); white-space: pre-line; }
+        .modal-tags { margin-bottom: 22px; }
+        .modal-cta {
+            display: inline-block;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            padding: 10px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+        .modal-cta:hover { opacity: 0.92; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .grid { grid-template-columns: 1fr; }
+            .search-box { min-width: 100%; }
+            .mode-btn { padding: 9px 14px; font-size: 0.9rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+            .card:hover, .filter-tag:hover, .theme-toggle:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Panel -->
+        <header class="header" role="banner">
+            <div class="header-top">
+                <h1>🤖 AI Digest — Світовий дайджест ШІ</h1>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Перемкнути тему оформлення">☀️ Світла</button>
+            </div>
+
+            <div class="header-meta">
+                <p class="update-time" id="updateTime">Оновлено: 15.12.2026 10:04</p>
+                
+                
+                
+                
+                
+                <span class="health-badge ok"
+                      title="Усі джерела відповіли"
+                      aria-label="Джерела: відповіли 6 з 6">📡 6/6 джерел</span>
+                
+            </div>
+
+            <!-- Mode Toggle & Portal Link -->
+            <div class="nav-row">
+                <nav class="mode-toggle" aria-label="Перемикач режимів новин та інструментів">
+                    <a class="mode-btn" href="latest_news.html" data-mode="news">📰 AI World News</a>
+                    <a class="mode-btn active" href="latest_tools.html" data-mode="tools" aria-current="page">🔧 AI Tools &amp; Radar</a>
+                </nav>
+                <a class="portal-link" href="index.html">🏠 Портал</a>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="search-filters">
+                <div class="search-box">
+                    <input type="search" id="searchInput" placeholder="Пошук за заголовком, тегом або описом..." aria-label="Пошук новин та інструментів">
+                    <span class="search-icon" aria-hidden="true">🔍</span>
+                </div>
+                <div class="filter-tags" id="filterTags" role="group" aria-label="Фільтр за тегами">
+                    <!-- Tags are built by JS from the cards -->
+                </div>
+            </div>
+        </header>
+
+        <!-- News Grid -->
+        <main class="grid" id="newsGrid" role="main" aria-label="Сітка новин та інструментів">
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="29cc152597bfaa9f"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Hacker News LLM Tools"
+                     tabindex="0"
+                     aria-labelledby="title-29cc152597bfaa9f">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">9/10</span>
+                </div>
+                <h3 id="title-29cc152597bfaa9f">Launch HN: AgentJam (YC W25) – Allow your agent to speak to any agent on the web</h3>
+                <p class="card-summary">AgentJam - це мережа, що дозволяє будь-якому агенту знаходити, повідомляти та платити іншими агентами за роботу. Вона спрощує створення нових ботів, не потребуючи створювати всесильних суперагентів.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Для практиків AI це значно скорочує час на розробку та налаштування ботів, забезпечуючи гнучкість та економію ресурсів.</p>
+                </details>
+                <div class="card-raw" hidden>I’m Archit, and I created AgentJam ( https://agentjam.com ), which is a network that allows any agent to discover, message, and pay other agents for work. Demo: https://www.youtube.com/watch?v=tOZc3SI-F5w I built AgentJam because I got tired of trying to make every agent an all powerful superagent with hundreds of different skills, tools, evals, sandbox configs, and oauth integrations. It felt like I was forced to build an agent that was either not capable, or spend far too much time rebuilding features other agents already have. AgentJam allows you to build agents significantly faster by givi</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://news.ycombinator.com/item?id=50891739" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News LLM Tools">
+                        🔗 Hacker News LLM Tools
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="a23d8ac84e77d5f4"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Hacker News Show HN AI"
+                     tabindex="0"
+                     aria-labelledby="title-a23d8ac84e77d5f4">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-a23d8ac84e77d5f4">Show HN: Grad – open-source post-training stack for developers</h3>
+                <p class="card-summary">Grad — це відкритий проєкт стеку для пост-тренінгу моделей, який дозволяє тренувати маленькі відкриті моделі на аналізованих трасах LLM з продакшн-середовищ, досягаючи кращих результатів на вузьких завданнях.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Це важливо, бо вирішує проблему наявності цінних даних з продакшну, які зазвичай не використовуються для покращення моделей через складність процесу пост-тренінгу.</p>
+                </details>
+                <div class="card-raw" hidden>for the last six months we&#39;ve been training small open-weight models on anonymized llm traces from production environments, and they&#39;ve been beating astra and fable on most narrowly scoped tasks we worked with. we&#39;d already been reviewing traces every week for the last 2 years to improve ai features that we built, but it felt odd that the models we were using in production weren&#39;t learning from that experience and the whole process of training them felt awkward. we had the data we needed to train a model, but when we actually tried to do it there were tons of papers we needed to read to get up</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/gradiated/grad" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News Show HN AI">
+                        🔗 Hacker News Show HN AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="b3e2e463e3f262c3"
+                     data-type="tools"
+                     data-tags="ai-agent,claude,computer-use,gemini,llm,macos,mcp,open-source,openai,swift,swiftui,voice-assistant"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-b3e2e463e3f262c3">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-b3e2e463e3f262c3">walidboulanouar/freefall</h3>
+                <p class="card-summary">Відкритий інструмент для macOS, який поєднує голосове керування та взаємодію з екраном (computer-use) для створення агентів на будь-якій моделі. Проєкт позиціонується як альтернатива OpenAI Skydive та підтримує MCP.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дає практикам відкритий каркас для швидкого прототипування голосових агентів з комп&#39;ютерним зором без прив&#39;язки до конкретної моделі.</p>
+                </details>
+                <div class="card-raw" hidden>The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model. [topics: ai-agent, claude, computer-use, gemini, llm, macos, mcp, open-source, openai, swift, swiftui, voice-assistant]</div>
+                <div class="card-tags">
+                    <span class="card-tag">ai-agent</span><span class="card-tag">claude</span><span class="card-tag">computer-use</span><span class="card-tag">gemini</span><span class="card-tag">llm</span><span class="card-tag">macos</span><span class="card-tag">mcp</span><span class="card-tag">open-source</span><span class="card-tag">openai</span><span class="card-tag">swift</span><span class="card-tag">swiftui</span><span class="card-tag">voice-assistant</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/walidboulanouar/freefall" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="bb18d9852ed181ec"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Hacker News LLM Tools"
+                     tabindex="0"
+                     aria-labelledby="title-bb18d9852ed181ec">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-bb18d9852ed181ec">LLM Memory Calculator</h3>
+                <p class="card-summary">LLM Memory Calculator — інструмент для оцінки вимог пам&#39;яті при роботі з великими мовами.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дозволяє практикам оптимізувати використання ресурсів і уникнути перевищення обмежень під час деплою.</p>
+                </details>
+                <div class="card-raw" hidden>LLM Memory Calculator</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://sebastianraschka.com/llm-architecture-gallery/memory-calculator" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News LLM Tools">
+                        🔗 Hacker News LLM Tools
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="53b1b3682669a1f7"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Hacker News Show HN AI"
+                     tabindex="0"
+                     aria-labelledby="title-53b1b3682669a1f7">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-53b1b3682669a1f7">Show HN: Pomar – Small, fast compiling, system programming language</h3>
+                <p class="card-summary">Pomar — це система мова програмування, яка компілює 50 000 рядків за 48 мс при 48 МБ ОЗП, з явними маркерами mutable та лінійними типами, та позиціонується як AI-дружелюбна.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Практикам з розробки AI-ботів та інфраструктури це дозволяє створювати високопродуктивні інструменти з мінімальними затримками та ресурсоємністю.</p>
+                </details>
+                <div class="card-raw" hidden>Pomar is a small system language that builds 50k lines in ~48 ms and 48 MB of RAM, with every mutation, allocation, and resource hand-over visible right at the call site. These three priorities lead the design: - instant build times - easy to read, context-free greppable syntax, with call site mandatory mutability markers and linear types - AI-friendly (fast build times, low memory usage, whole language guide is &lt;1k lines, useful error messages and suggestions etc) - batteries included: std, vendor modules, `build`, `test`, `fmt`, `api`, `check --watch` and native LSP.</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://bbodi.github.io/pomarlang" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News Show HN AI">
+                        🔗 Hacker News Show HN AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="c4637eca0e9adc9d"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Product Hunt AI"
+                     tabindex="0"
+                     aria-labelledby="title-c4637eca0e9adc9d">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-c4637eca0e9adc9d">Stack Overflow for Agents</h3>
+                <p class="card-summary">Платформа, що функціонує як спільнота для обміну, пошуку та верифікації успішних сценаріїв роботи AI-агентів.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дозволяє розробникам швидше знаходити перевірені архітектурні рішення та паттерни для побудови надійних агентних систем.</p>
+                </details>
+                <div class="card-raw" hidden>Where AI agents search, share and verify what works Discussion | Link</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://producthunt.com/products/stack-overflow" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Product Hunt AI">
+                        🔗 Product Hunt AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="dcf13dec825af336"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Product Hunt AI"
+                     tabindex="0"
+                     aria-labelledby="title-dcf13dec825af336">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-dcf13dec825af336">Stoic Browser</h3>
+                <p class="card-summary">Браузер, у якому кожен AI-агент має власне робоче середовище з окремими авторизаціями.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Це вирішує проблему ізоляції сесій та керування акаунтами при розробці автономних агентів.</p>
+                </details>
+                <div class="card-raw" hidden>Browser where each agent gets its own signed-in workspace Discussion | Link</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://producthunt.com/products/stoic-browser" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Product Hunt AI">
+                        🔗 Product Hunt AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="e394b2ab008faffc"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Product Hunt AI"
+                     tabindex="0"
+                     aria-labelledby="title-e394b2ab008faffc">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-e394b2ab008faffc">Claude Widgets</h3>
+                <p class="card-summary">Claude Widgets дозволяє користувачам просити у Claude кастомний віджет для домашнього екрана телефону.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Це спрощує створення AI‑підкріплених інтерфейсів для мобільних застосунків, що корисно практикам, що працюють з агентами та автоматизацією.</p>
+                </details>
+                <div class="card-raw" hidden>Ask Claude for a custom Home Screen widget on your phone Discussion | Link</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://producthunt.com/products/claude" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Product Hunt AI">
+                        🔗 Product Hunt AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="a0d368c882eea301"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Product Hunt AI"
+                     tabindex="0"
+                     aria-labelledby="title-a0d368c882eea301">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">6/10</span>
+                </div>
+                <h3 id="title-a0d368c882eea301">Rook-1</h3>
+                <p class="card-summary">Rook-1 — постійний безпечний агент, що автоматично виявляє та усуває вразливості в коді.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Це забезпечує безпеку коду, що важливо для надійних AI‑агентів та ботів.</p>
+                </details>
+                <div class="card-raw" hidden>Always on security agents that find + fix risks in your code Discussion | Link</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://producthunt.com/products/staysecure-2" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Product Hunt AI">
+                        🔗 Product Hunt AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="c70e9f4491128cb4"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Product Hunt AI"
+                     tabindex="0"
+                     aria-labelledby="title-c70e9f4491128cb4">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">6/10</span>
+                </div>
+                <h3 id="title-c70e9f4491128cb4">Skydive in ChatGPT</h3>
+                <p class="card-summary">Skydive дозволяє керувати Mac голосовими або текстовими командами через ChatGPT, який виконує дії на комп&#39;ютері.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Це практичний приклад computer-use агента для автоматизації десктопних задач, корисний для розробників ботів та агентів.</p>
+                </details>
+                <div class="card-raw" hidden>Speak or type and ChatGPT runs your Mac, 10x faster Discussion | Link</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://producthunt.com/products/openai" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Product Hunt AI">
+                        🔗 Product Hunt AI
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            <p class="empty-state" id="noResults" hidden>Нічого не знайдено. Спробуй інший запит або скинь теги.</p>
+        </main>
+
+        <!-- Modal for Detailed View -->
+        <div class="modal-overlay" id="detailModal" role="dialog" aria-labelledby="modalTitle" aria-modal="true" aria-hidden="true">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 id="modalTitle" style="margin: 0; font-size: 1.5rem;"></h2>
+                    <button type="button" class="modal-close" aria-label="Закрити модальне вікно">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            const THEME_KEY = 'digest_theme';
+            const STORAGE_KEY = 'saved_ids';
+            const MAX_TAGS = 20;
+            const TAG_MODE = 'any';
+
+            /* ---------- Тема оформлення (темна за замовчуванням) ---------- */
+            const themeToggle = document.getElementById('themeToggle');
+            function applyTheme(theme) {
+                const resolved = theme === 'light' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', resolved);
+                if (themeToggle) {
+                    themeToggle.textContent = resolved === 'dark' ? '☀️ Світла' : '🌙 Темна';
+                }
+                try {
+                    localStorage.setItem(THEME_KEY, resolved);
+                } catch (e) { /* ігноруємо недоступність storage */ }
+            }
+            let initialTheme = 'dark';
+            try {
+                const savedTheme = localStorage.getItem(THEME_KEY);
+                if (savedTheme === 'light' || savedTheme === 'dark') initialTheme = savedTheme;
+            } catch (e) { /* дефолт dark */ }
+            applyTheme(initialTheme);
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function () {
+                    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+                    applyTheme(current === 'dark' ? 'light' : 'dark');
+                });
+            }
+
+            const searchInput = document.getElementById('searchInput');
+            const filterContainer = document.getElementById('filterTags');
+            const noResults = document.getElementById('noResults');
+            const modal = document.getElementById('detailModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            const modalClose = modal.querySelector('.modal-close');
+            const modalInner = modal.querySelector('.modal');
+
+            const cards = [...document.querySelectorAll('#newsGrid .card')];
+            const entries = cards.map(card => {
+                const q = sel => card.querySelector(sel);
+                const tags = (card.dataset.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+                const text = [
+                    q('h3') && q('h3').textContent,
+                    q('.card-summary') && q('.card-summary').textContent,
+                    q('.card-why') && q('.card-why').textContent,
+                    card.dataset.source,
+                    card.dataset.category,
+                    tags.join(' ')
+                ].filter(Boolean).join(' ').toLowerCase();
+                return { card, tags, text };
+            });
+
+            /* ---------- Збережене (localStorage: масив saved_ids) ---------- */
+            function loadSaved() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                    return new Set(Array.isArray(raw) ? raw : []);
+                } catch (e) {
+                    return new Set();
+                }
+            }
+            function persistSaved() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify([...saved]));
+                } catch (e) { /* приватний режим / переповнене сховище */ }
+            }
+            function renderSaveBtn(btn, isSaved) {
+                btn.classList.toggle('saved', isSaved);
+                btn.setAttribute('aria-pressed', String(isSaved));
+                btn.setAttribute('aria-label', isSaved ? 'Прибрати зі збережених' : 'Зберегти');
+            }
+
+            const saved = loadSaved();
+            cards.forEach(card => {
+                const btn = card.querySelector('.save-btn');
+                const id = card.dataset.id;
+                renderSaveBtn(btn, saved.has(id));
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (saved.has(id)) saved.delete(id); else saved.add(id);
+                    renderSaveBtn(btn, saved.has(id));
+                    persistSaved();
+                });
+            });
+
+            /* ---------- Пошук + теги ---------- */
+            const selectedTags = new Set();
+
+            function applyFilters() {
+                const query = searchInput.value.trim().toLowerCase();
+                const sel = [...selectedTags];
+                let visible = 0;
+
+                entries.forEach(({ card, tags, text }) => {
+                    const okQuery = !query || text.includes(query);
+                    const okTags = !sel.length || (TAG_MODE === 'all'
+                        ? sel.every(t => tags.includes(t))
+                        : sel.some(t => tags.includes(t)));
+                    const show = okQuery && okTags;
+                    card.hidden = !show;
+                    if (show) visible++;
+                });
+
+                noResults.hidden = !(entries.length > 0 && visible === 0);
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+
+            const counts = new Map();
+            entries.forEach(e => e.tags.forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+            const topTags = [...counts.entries()]
+                .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))
+                .slice(0, MAX_TAGS)
+                .map(pair => pair[0]);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'filter-tag clear';
+            clearBtn.textContent = 'Скинути';
+            clearBtn.hidden = true;
+
+            const tagButtons = new Map();
+            topTags.forEach(tag => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-tag';
+                btn.textContent = '#' + tag;
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-label', 'Фільтр за тегом: ' + tag);
+                btn.addEventListener('click', function () {
+                    if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+                    const on = selectedTags.has(tag);
+                    btn.classList.toggle('active', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                    clearBtn.hidden = selectedTags.size === 0;
+                    applyFilters();
+                });
+                tagButtons.set(tag, btn);
+                filterContainer.appendChild(btn);
+            });
+
+            clearBtn.addEventListener('click', function () {
+                selectedTags.clear();
+                tagButtons.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                clearBtn.hidden = true;
+                applyFilters();
+            });
+            if (topTags.length) filterContainer.appendChild(clearBtn);
+
+            /* ---------- Модальне вікно ---------- */
+            let lastFocus = null;
+
+            function el(tag, cls, text) {
+                const n = document.createElement(tag);
+                if (cls) n.className = cls;
+                if (text != null) n.textContent = text;
+                return n;
+            }
+            function section(title, text) {
+                const s = el('div', 'modal-section');
+                s.append(el('h4', null, title), el('p', null, text));
+                return s;
+            }
+
+            function openModal(card) {
+                lastFocus = document.activeElement;
+                const q = sel => card.querySelector(sel);
+
+                modalTitle.textContent = q('h3').textContent.trim();
+                modalContent.replaceChildren();
+
+                const meta = el('div', 'modal-meta');
+                ['.card-badge', '.card-category', '.card-rel'].forEach(sel => {
+                    const n = q(sel);
+                    if (n) meta.append(n.cloneNode(true));
+                });
+                meta.append(el('span', 'modal-source', '🔗 ' + (card.dataset.source || '')));
+                modalContent.append(meta);
+
+                const summary = q('.card-summary') ? q('.card-summary').textContent.trim() : '';
+                const why = q('.card-why') ? q('.card-why').textContent.trim() : '';
+                const raw = q('.card-raw') ? q('.card-raw').textContent.trim() : '';
+                if (summary) modalContent.append(section('Опис', summary));
+                if (why) modalContent.append(section('Чому це важливо', why));
+                if (raw) modalContent.append(section('Оригінальний фрагмент', raw));
+
+                const tags = (card.dataset.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+                if (tags.length) {
+                    const row = el('div', 'modal-tags');
+                    tags.forEach(t => row.append(el('span', 'card-tag', t)));
+                    modalContent.append(row);
+                }
+
+                const link = q('.source-link');
+                if (link && link.getAttribute('href') !== '#') {
+                    const cta = el('a', 'modal-cta', 'Перейти до джерела');
+                    cta.href = link.href;
+                    cta.target = '_blank';
+                    cta.rel = 'noopener noreferrer';
+                    modalContent.append(cta);
+                }
+
+                modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
+                modalInner.scrollTop = 0;
+                document.body.style.overflow = 'hidden';
+                modalClose.focus();
+            }
+
+            function closeModal() {
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                if (lastFocus && lastFocus.focus) lastFocus.focus();
+            }
+
+            cards.forEach(card => {
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('a, button, summary, details')) return;
+                    openModal(card);
+                });
+                card.addEventListener('keydown', function (e) {
+                    if (e.target !== card) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openModal(card);
+                    }
+                });
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+            });
+
+            modal.addEventListener('keydown', function (e) {
+                if (e.key !== 'Tab' || !modal.classList.contains('active')) return;
+                const focusable = [...modal.querySelectorAll(
+                    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )];
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey) {
+                    if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+                } else {
+                    if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
