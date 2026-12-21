@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Digest — Світовий дайджест ШІ та інструментів</title>
+    <style>
+        :root {
+            --bg-body: #0b1120;
+            --bg-surface: #111827;
+            --bg-surface-elevated: #1e293b;
+            --bg-chip: #1f2937;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --accent-primary: #818cf8;
+            --accent-hover: #a5b4fc;
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+            --shadow-card-hover: 0 18px 40px rgba(0, 0, 0, 0.65);
+            --header-grad: linear-gradient(135deg, #312e81 0%, #4c1d95 55%, #1e1b4b 100%);
+            --header-shadow: 0 12px 32px rgba(15, 23, 42, 0.65);
+        }
+
+        html[data-theme="light"] {
+            --bg-body: #f5f7fa;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #ffffff;
+            --bg-chip: #f0f4f8;
+            --text-main: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --shadow-card: 0 8px 25px rgba(15, 23, 42, 0.06);
+            --shadow-card-hover: 0 15px 40px rgba(15, 23, 42, 0.12);
+            --header-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --header-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        :focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+        .header :focus-visible { outline-color: #fff; }
+
+        /* Header Panel */
+        .header {
+            background: var(--header-grad);
+            color: #ffffff;
+            padding: 30px 24px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: var(--header-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .header h1 { font-size: 2rem; margin-bottom: 10px; font-weight: 700; }
+        .header-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .update-time { font-size: 0.9rem; opacity: 0.92; margin: 0; }
+        .health-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            cursor: help;
+        }
+        .health-badge.warn { background: #fbbf24; color: #1e293b; }
+
+        .theme-toggle {
+            background: rgba(15, 23, 42, 0.35);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .theme-toggle:hover { background: rgba(15, 23, 42, 0.55); transform: translateY(-1px); }
+
+        /* Navigation & Mode Toggle */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .mode-toggle {
+            display: flex;
+            background: rgba(15, 23, 42, 0.32);
+            border-radius: 30px;
+            padding: 5px;
+            width: fit-content;
+            max-width: 100%;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .mode-btn {
+            display: inline-block;
+            padding: 9px 22px;
+            border: none;
+            background: transparent;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.25s ease;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .mode-btn:hover { background: rgba(255, 255, 255, 0.14); }
+        .mode-btn.active {
+            background: #ffffff;
+            color: #312e81;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+        .portal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        .portal-link:hover { background: rgba(15, 23, 42, 0.52); }
+
+        /* Search & Filters */
+        .search-filters { display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 280px; position: relative; }
+        .search-box input {
+            width: 100%;
+            padding: 12px 45px 12px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+            outline: none;
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-box input:focus { border-color: var(--accent-primary); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .filter-tag {
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.28);
+            color: #f8fafc;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-tag:hover { background: rgba(15, 23, 42, 0.48); transform: translateY(-1px); }
+        .filter-tag.active {
+            background: #ffffff;
+            color: #312e81;
+            border-color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+        .filter-tag.clear { background: transparent; border-color: transparent; text-decoration: underline; }
+        .filter-tag[hidden] { display: none; }
+
+        /* Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 50px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+        }
+        .empty-state[hidden] { display: none; }
+
+        /* Card */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .card[hidden] { display: none; }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card-hover);
+            border-color: rgba(129, 140, 248, 0.35);
+        }
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-a { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+        .icon-b { background: linear-gradient(135deg, #db2777 0%, #e11d48 100%); }
+        .icon-tool { background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%); }
+        .card-badge { padding: 4px 11px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .badge-news { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+        .badge-tool { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+        html[data-theme="light"] .badge-news { background: #e3f2fd; color: #1976d2; }
+        html[data-theme="light"] .badge-tool { background: #f3e5f5; color: #7b1fa2; }
+
+        .card-category { font-size: 0.8rem; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .card-rel {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+        }
+        .card-rel.rel-high { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+        .card-rel.rel-mid { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+        html[data-theme="light"] .card-rel.rel-high { background: #e8f5e9; color: #2e7d32; }
+        html[data-theme="light"] .card-rel.rel-mid { background: #fff8e1; color: #b26a00; }
+
+        .card h3 { font-size: 1.2rem; margin: 0 0 10px; line-height: 1.4; color: var(--text-main); }
+        .card-summary { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 12px; }
+        .card-details { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .card summary { cursor: pointer; color: var(--text-muted); font-size: 0.92rem; transition: color 0.2s ease; }
+        .card summary:hover { color: var(--text-main); }
+        .card-why { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-subtle); color: var(--text-secondary); }
+        .card-tag {
+            display: inline-block;
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+            margin-top: 6px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .source-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+        .source-link:hover { color: var(--accent-hover); text-decoration: underline; }
+        .save-btn {
+            background: var(--bg-chip);
+            border: 1px solid var(--border-subtle);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+        .save-btn:hover { color: var(--text-main); }
+        .save-btn.saved { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-surface-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
+            animation: modalSlide 0.25s ease-out;
+        }
+        @keyframes modalSlide { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            background: var(--bg-surface-elevated);
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            line-height: 1;
+            padding: 0;
+        }
+        .modal-close:hover { color: var(--text-main); }
+        .modal-body { padding: 25px; }
+        .modal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted); }
+        .modal-section { margin-bottom: 20px; }
+        .modal-section h4 { font-size: 0.9rem; color: var(--accent-hover); margin-bottom: 6px; }
+        .modal-section p { color: var(--text-secondary); white-space: pre-line; }
+        .modal-tags { margin-bottom: 22px; }
+        .modal-cta {
+            display: inline-block;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            padding: 10px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+        .modal-cta:hover { opacity: 0.92; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .grid { grid-template-columns: 1fr; }
+            .search-box { min-width: 100%; }
+            .mode-btn { padding: 9px 14px; font-size: 0.9rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+            .card:hover, .filter-tag:hover, .theme-toggle:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Panel -->
+        <header class="header" role="banner">
+            <div class="header-top">
+                <h1>🤖 AI Digest — Світовий дайджест ШІ</h1>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Перемкнути тему оформлення">☀️ Світла</button>
+            </div>
+
+            <div class="header-meta">
+                <p class="update-time" id="updateTime">Оновлено: 21.12.2026 17:55</p>
+                
+                
+                
+                
+                
+                <span class="health-badge ok"
+                      title="Усі джерела відповіли"
+                      aria-label="Джерела: відповіли 6 з 6">📡 6/6 джерел</span>
+                
+            </div>
+
+            <!-- Mode Toggle & Portal Link -->
+            <div class="nav-row">
+                <nav class="mode-toggle" aria-label="Перемикач режимів новин та інструментів">
+                    <a class="mode-btn" href="latest_news.html" data-mode="news">📰 AI World News</a>
+                    <a class="mode-btn active" href="latest_tools.html" data-mode="tools" aria-current="page">🔧 AI Tools &amp; Radar</a>
+                </nav>
+                <a class="portal-link" href="index.html">🏠 Портал</a>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="search-filters">
+                <div class="search-box">
+                    <input type="search" id="searchInput" placeholder="Пошук за заголовком, тегом або описом..." aria-label="Пошук новин та інструментів">
+                    <span class="search-icon" aria-hidden="true">🔍</span>
+                </div>
+                <div class="filter-tags" id="filterTags" role="group" aria-label="Фільтр за тегами">
+                    <!-- Tags are built by JS from the cards -->
+                </div>
+            </div>
+        </header>
+
+        <!-- News Grid -->
+        <main class="grid" id="newsGrid" role="main" aria-label="Сітка новин та інструментів">
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="00e71ace018c45e9"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-code-security-audit,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,llm,mcp,mcp-server,model-context-protocol,netlify,nodejs-testing,openai,openapi-spec,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-00e71ace018c45e9">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">9/10</span>
+                </div>
+                <h3 id="title-00e71ace018c45e9">brewershepherd/openapi-spec-netlify-kit</h3>
+                <p class="card-summary">Production Agent Skills for Openapi Spec &amp; Netlify Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf) — кіт з навичками для роботи з агентами та OpenAPI.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Важливо для практиків AI, оскільки пропонує готові навички для створення роботів та інтеграції з OpenAPI Spec та Netlify, сповільнюючи розробку.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Openapi Spec &amp; Netlify Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-code-security-audit, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, llm, mcp, mcp-server, model-context-protocol, netlify, nodejs-testing, openai, openapi-spec, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-code-security-audit</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">netlify</span><span class="card-tag">nodejs-testing</span><span class="card-tag">openai</span><span class="card-tag">openapi-spec</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/brewershepherd/openapi-spec-netlify-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="2dd4590110d71f73"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,foundry-cast-cli,foundry-cheatcodes-vm,kling-ai-video,llm,luma-dream-machine,mcp,mcp-server,model-context-protocol,openai,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-2dd4590110d71f73">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-2dd4590110d71f73">teresamelendez/kling-ai-video-luma-dream-machine-kit</h3>
+                <p class="card-summary">Набір production agent skills для відео-покоління з Kling AI Video та Luma Dream Machine, придатний для Claude Code, Cursor, Codex та Windsurf.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Демонструє практичний підхід до проєктування agent skills для AI-інструментів, що можна брати за приклад структури для власних ботів і агентів.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Kling Ai Video &amp; Luma Dream Machine Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, foundry-cast-cli, foundry-cheatcodes-vm, kling-ai-video, llm, luma-dream-machine, mcp, mcp-server, model-context-protocol, openai, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">foundry-cast-cli</span><span class="card-tag">foundry-cheatcodes-vm</span><span class="card-tag">kling-ai-video</span><span class="card-tag">llm</span><span class="card-tag">luma-dream-machine</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/teresamelendez/kling-ai-video-luma-dream-machine-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="8fe35956ed94ed39"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,llm,mcp,mcp-server,model-context-protocol,openai,remotion,shadcn-data-table,shadcn-dialog-modal,skill-creator,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-8fe35956ed94ed39">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-8fe35956ed94ed39">crane921/skill-creator-remotion-kit</h3>
+                <p class="card-summary">Набір для створення продакшн-навичок агентів (Skill Creator &amp; Remotion), сумісний з Claude Code, Cursor, Codex та Windsurf. Дозволяє інтегрувати навички агентів через MCP та інші протоколи.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дає практикам готові інструменти та шаблони для швидкого розгортання навичок агентів у популярних середовищах розробки.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Skill Creator &amp; Remotion Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, llm, mcp, mcp-server, model-context-protocol, openai, remotion, shadcn-data-table, shadcn-dialog-modal, skill-creator, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">remotion</span><span class="card-tag">shadcn-data-table</span><span class="card-tag">shadcn-dialog-modal</span><span class="card-tag">skill-creator</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/crane921/skill-creator-remotion-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="d9e6163b993a8958"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,fly,llm,mcp,mcp-server,model-context-protocol,openai,playwright-pdf-generation,playwright-scraping-stealth,web3,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-d9e6163b993a8958">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-d9e6163b993a8958">index2596/fly-web3-kit</h3>
+                <p class="card-summary">Цей репозиторій пропонує набір готових скиллів для створення продуктивних AI‑агентів у Fly та Web3, підтримуючи Claude Code, Cursor, Codex та Windsurf.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Він дозволяє швидко реалізувати та тестувати агентські сценарії, скоротивши час розробки AI‑ботів.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Fly &amp; Web3 Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, fly, llm, mcp, mcp-server, model-context-protocol, openai, playwright-pdf-generation, playwright-scraping-stealth, web3, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">fly</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">playwright-pdf-generation</span><span class="card-tag">playwright-scraping-stealth</span><span class="card-tag">web3</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/index2596/fly-web3-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="e2a0293f2ef7030b"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,fastapi-email-resends,fastapi-graphql-strawberry,fastapi-stripe-integration,fastapi-webhook-verification,llm,mcp,mcp-server,model-context-protocol,openai,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-e2a0293f2ef7030b">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-e2a0293f2ef7030b">Hamza3437/remotion-programmatic-video-kit</h3>
+                <p class="card-summary">Кит Remotion Programmatic Video, Audio Sync &amp; Rendering Kit пропонує агентські знання для Claude Code, Cursor, Codex та Windsurf, зосереджені на синхронізації звуку та реалізації відео.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Важливо для практик, що розробляють ботов, агентів та автоматизацію, оскільки забезпечує швидке створення відео-ресурсів з точним звуком.</p>
+                </details>
+                <div class="card-raw" hidden>Remotion Programmatic Video, Audio Sync &amp; Rendering Kit — curated Agent Skills for Claude Code, Cursor, Codex, and Windsurf. [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, fastapi-email-resends, fastapi-graphql-strawberry, fastapi-stripe-integration, fastapi-webhook-verification, llm, mcp, mcp-server, model-context-protocol, openai, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">fastapi-email-resends</span><span class="card-tag">fastapi-graphql-strawberry</span><span class="card-tag">fastapi-stripe-integration</span><span class="card-tag">fastapi-webhook-verification</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/Hamza3437/remotion-programmatic-video-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="6f5b6580aa19c6f1"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,cheerio,chrome-extension-mv3,claude-code,claude-skills,clean-code,cline,codebase-design,codex,cursor,cursor-rules,cursorrules,llm,mcp,mcp-server,model-context-protocol,openai,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-6f5b6580aa19c6f1">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-high" title="Релевантність">8/10</span>
+                </div>
+                <h3 id="title-6f5b6580aa19c6f1">falconer1340/vector-search-rag-kit</h3>
+                <p class="card-summary">Набір агентських навичок для пошуку по векторах, reranking, pgvector та Qdrant, сумісний із Claude Code, Cursor, Codex, Windsurf.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Практикам доведеться готові шаблони для побудови RAG-асистентів і агентних інструментів.</p>
+                </details>
+                <div class="card-raw" hidden>Hybrid Vector Search, Reranking, pgvector &amp; Qdrant Kit — curated Agent Skills for Claude Code, Cursor, Codex, and Windsurf. [topics: agent-skills, ai-agents, anthropic, cheerio, chrome-extension-mv3, claude-code, claude-skills, clean-code, cline, codebase-design, codex, cursor, cursor-rules, cursorrules, llm, mcp, mcp-server, model-context-protocol, openai, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">cheerio</span><span class="card-tag">chrome-extension-mv3</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">clean-code</span><span class="card-tag">cline</span><span class="card-tag">codebase-design</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/falconer1340/vector-search-rag-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="b630f188803b28a4"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,image-to-video,llm,mcp,mcp-server,model-context-protocol,openai,solidity-assembly-yul,solidity-reentrancy-guard,unreal-engine,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-b630f188803b28a4">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-b630f188803b28a4">CharlieHenderson60484/image-to-video-unreal-engine-kit</h3>
+                <p class="card-summary">Набір production-навичок агентів для підключення генерації відео з зображень і Unreal Engine до інструментів на кшталт Claude Code, Cursor, Codex і Windsurf через MCP. Дозволяє будувати автоматизовані агенти для роботи з мультимедійним контентом і ігровими сценами.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дає практикам готові інтеграції між LLM-агентами, генеративним відео і Unreal Engine для швидкого прототипування автоматизованих робочих потоків.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Image To Video &amp; Unreal Engine Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, image-to-video, llm, mcp, mcp-server, model-context-protocol, openai, solidity-assembly-yul, solidity-reentrancy-guard, unreal-engine, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">image-to-video</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">solidity-assembly-yul</span><span class="card-tag">solidity-reentrancy-guard</span><span class="card-tag">unreal-engine</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/CharlieHenderson60484/image-to-video-unreal-engine-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="a749a11eb00b4e16"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,cmake-presets,codex,cursor,cursor-rules,cursorrules,firebase,jupyter,llm,mcp,mcp-server,model-context-protocol,openai,pptx,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-a749a11eb00b4e16">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-a749a11eb00b4e16">upland579/pptx-firebase-kit</h3>
+                <p class="card-summary">Репозиторій з набором навичок (agent skills) для роботи з PPTX та Firebase у AI-агентах, сумісний з Claude Code, Cursor, Codex і Windsurf. Проект підтримує MCP і націлений на продакшн-впровадження автоматизації.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дає практикуєчам готові інтеграції для підключення агентів до презентацій і Firebase через стандарт MCP, що прискорює розробку автоматизованих процесів.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Pptx &amp; Firebase Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, cmake-presets, codex, cursor, cursor-rules, cursorrules, firebase, jupyter, llm, mcp, mcp-server, model-context-protocol, openai, pptx, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">cmake-presets</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">firebase</span><span class="card-tag">jupyter</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">pptx</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/upland579/pptx-firebase-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="f6e73566ee63fc17"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,llm,mcp,mcp-server,model-context-protocol,openai,rust-cli-clap-derive,rust-wasm-pack-bindgen,subagent,webhooks,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-f6e73566ee63fc17">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-f6e73566ee63fc17">chaddad21/subagent-webhooks-kit</h3>
+                <p class="card-summary">Набір готових навичок та інтеграцій для створення під-агентів та агентів з підтримкою вебхуків, сумісний з популярними інструментами LLM як Claude Code, Cursor, Codex та Windsurf.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Практикам це дозволяє швидко розширювати функціонал AI-ботів, не вимагаючи розробки фундаментальних навичок з нуля.</p>
+                </details>
+                <div class="card-raw" hidden>Production Agent Skills for Subagent &amp; Webhooks Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, llm, mcp, mcp-server, model-context-protocol, openai, rust-cli-clap-derive, rust-wasm-pack-bindgen, subagent, webhooks, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">rust-cli-clap-derive</span><span class="card-tag">rust-wasm-pack-bindgen</span><span class="card-tag">subagent</span><span class="card-tag">webhooks</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/chaddad21/subagent-webhooks-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="4a97644a0742d300"
+                     data-type="tools"
+                     data-tags="agent-skills,ai-agents,anthropic,claude-code,claude-skills,cline,codex,cursor,cursor-rules,cursorrules,fal-ai-video-sdk,gpu-vram-optimization,llm,mcp,mcp-server,modal-gpu-inference,model-context-protocol,openai,replicate-video-api,windsurf"
+                     data-category="tools"
+                     data-source="GitHub LLM &amp; Agents (New)"
+                     tabindex="0"
+                     aria-labelledby="title-4a97644a0742d300">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">7/10</span>
+                </div>
+                <h3 id="title-4a97644a0742d300">dwayne3677/fastapi-async-kit</h3>
+                <p class="card-summary">Набір готових скіллів та інтеграцій для створення AI-агентів на FastAPI, Pydantic v2 та SQLAlchemy 2.0 з підтримкою asyncio, призначений для робіт з Claude Code, Cursor, Codex та Windsurf.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Дозволяє практикам швидко прототипувати та розгортати складних агентів з мінімальним налаштуванням, економичи час при розробці AI-продуктів.</p>
+                </details>
+                <div class="card-raw" hidden>FastAPI, Pydantic v2, SQLAlchemy 2.0 &amp; AsyncIO Kit — curated Agent Skills for Claude Code, Cursor, Codex, and Windsurf. [topics: agent-skills, ai-agents, anthropic, claude-code, claude-skills, cline, codex, cursor, cursor-rules, cursorrules, fal-ai-video-sdk, gpu-vram-optimization, llm, mcp, mcp-server, modal-gpu-inference, model-context-protocol, openai, replicate-video-api, windsurf]</div>
+                <div class="card-tags">
+                    <span class="card-tag">agent-skills</span><span class="card-tag">ai-agents</span><span class="card-tag">anthropic</span><span class="card-tag">claude-code</span><span class="card-tag">claude-skills</span><span class="card-tag">cline</span><span class="card-tag">codex</span><span class="card-tag">cursor</span><span class="card-tag">cursor-rules</span><span class="card-tag">cursorrules</span><span class="card-tag">fal-ai-video-sdk</span><span class="card-tag">gpu-vram-optimization</span><span class="card-tag">llm</span><span class="card-tag">mcp</span><span class="card-tag">mcp-server</span><span class="card-tag">modal-gpu-inference</span><span class="card-tag">model-context-protocol</span><span class="card-tag">openai</span><span class="card-tag">replicate-video-api</span><span class="card-tag">windsurf</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://github.com/dwayne3677/fastapi-async-kit" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — GitHub LLM &amp; Agents (New)">
+                        🔗 GitHub LLM &amp; Agents (New)
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            <article class="card"
+                     data-id="fb54b814ab50558d"
+                     data-type="tools"
+                     data-tags="tools"
+                     data-category="tools"
+                     data-source="Hacker News LLM Tools"
+                     tabindex="0"
+                     aria-labelledby="title-fb54b814ab50558d">
+                <div class="card-header">
+                    <div class="card-icon icon-tool">🔧</div>
+                    <span class="card-badge badge-tool">Tool</span>
+                    <span class="card-category">tools</span>
+                    <span class="card-rel rel-mid" title="Релевантність">6/10</span>
+                </div>
+                <h3 id="title-fb54b814ab50558d">Cloudflare blocks users who try to avoid being fingerprinted</h3>
+                <p class="card-summary">Cloudflare блокує користувачів, які намагаються уникнути fingerprinting.</p>
+                <details class="card-details">
+                    <summary>Чому це важливо?</summary>
+                    <p class="card-why">Це важливо для практиків AI, які розробляють боти, бо впливає на здатність безперебійно отримувати дані з веб‑сайтів.</p>
+                </details>
+                <div class="card-raw" hidden>Cloudflare blocks users who try to avoid being fingerprinted</div>
+                <div class="card-tags">
+                    <span class="card-tag">tools</span>
+                </div>
+                <div class="card-actions">
+                    <a href="https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg" class="source-link" target="_blank" rel="noopener noreferrer" aria-label="Перейти до джерела — Hacker News LLM Tools">
+                        🔗 Hacker News LLM Tools
+                    </a>
+                    <button type="button" class="save-btn" aria-pressed="false" aria-label="Зберегти">💾</button>
+                </div>
+            </article>
+            
+            
+            
+            <p class="empty-state" id="noResults" hidden>Нічого не знайдено. Спробуй інший запит або скинь теги.</p>
+        </main>
+
+        <!-- Modal for Detailed View -->
+        <div class="modal-overlay" id="detailModal" role="dialog" aria-labelledby="modalTitle" aria-modal="true" aria-hidden="true">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 id="modalTitle" style="margin: 0; font-size: 1.5rem;"></h2>
+                    <button type="button" class="modal-close" aria-label="Закрити модальне вікно">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            const THEME_KEY = 'digest_theme';
+            const STORAGE_KEY = 'saved_ids';
+            const MAX_TAGS = 20;
+            const TAG_MODE = 'any';
+
+            /* ---------- Тема оформлення (темна за замовчуванням) ---------- */
+            const themeToggle = document.getElementById('themeToggle');
+            function applyTheme(theme) {
+                const resolved = theme === 'light' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', resolved);
+                if (themeToggle) {
+                    themeToggle.textContent = resolved === 'dark' ? '☀️ Світла' : '🌙 Темна';
+                }
+                try {
+                    localStorage.setItem(THEME_KEY, resolved);
+                } catch (e) { /* ігноруємо недоступність storage */ }
+            }
+            let initialTheme = 'dark';
+            try {
+                const savedTheme = localStorage.getItem(THEME_KEY);
+                if (savedTheme === 'light' || savedTheme === 'dark') initialTheme = savedTheme;
+            } catch (e) { /* дефолт dark */ }
+            applyTheme(initialTheme);
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function () {
+                    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+                    applyTheme(current === 'dark' ? 'light' : 'dark');
+                });
+            }
+
+            const searchInput = document.getElementById('searchInput');
+            const filterContainer = document.getElementById('filterTags');
+            const noResults = document.getElementById('noResults');
+            const modal = document.getElementById('detailModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            const modalClose = modal.querySelector('.modal-close');
+            const modalInner = modal.querySelector('.modal');
+
+            const cards = [...document.querySelectorAll('#newsGrid .card')];
+            const entries = cards.map(card => {
+                const q = sel => card.querySelector(sel);
+                const tags = (card.dataset.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+                const text = [
+                    q('h3') && q('h3').textContent,
+                    q('.card-summary') && q('.card-summary').textContent,
+                    q('.card-why') && q('.card-why').textContent,
+                    card.dataset.source,
+                    card.dataset.category,
+                    tags.join(' ')
+                ].filter(Boolean).join(' ').toLowerCase();
+                return { card, tags, text };
+            });
+
+            /* ---------- Збережене (localStorage: масив saved_ids) ---------- */
+            function loadSaved() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                    return new Set(Array.isArray(raw) ? raw : []);
+                } catch (e) {
+                    return new Set();
+                }
+            }
+            function persistSaved() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify([...saved]));
+                } catch (e) { /* приватний режим / переповнене сховище */ }
+            }
+            function renderSaveBtn(btn, isSaved) {
+                btn.classList.toggle('saved', isSaved);
+                btn.setAttribute('aria-pressed', String(isSaved));
+                btn.setAttribute('aria-label', isSaved ? 'Прибрати зі збережених' : 'Зберегти');
+            }
+
+            const saved = loadSaved();
+            cards.forEach(card => {
+                const btn = card.querySelector('.save-btn');
+                const id = card.dataset.id;
+                renderSaveBtn(btn, saved.has(id));
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (saved.has(id)) saved.delete(id); else saved.add(id);
+                    renderSaveBtn(btn, saved.has(id));
+                    persistSaved();
+                });
+            });
+
+            /* ---------- Пошук + теги ---------- */
+            const selectedTags = new Set();
+
+            function applyFilters() {
+                const query = searchInput.value.trim().toLowerCase();
+                const sel = [...selectedTags];
+                let visible = 0;
+
+                entries.forEach(({ card, tags, text }) => {
+                    const okQuery = !query || text.includes(query);
+                    const okTags = !sel.length || (TAG_MODE === 'all'
+                        ? sel.every(t => tags.includes(t))
+                        : sel.some(t => tags.includes(t)));
+                    const show = okQuery && okTags;
+                    card.hidden = !show;
+                    if (show) visible++;
+                });
+
+                noResults.hidden = !(entries.length > 0 && visible === 0);
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+
+            const counts = new Map();
+            entries.forEach(e => e.tags.forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+            const topTags = [...counts.entries()]
+                .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))
+                .slice(0, MAX_TAGS)
+                .map(pair => pair[0]);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'filter-tag clear';
+            clearBtn.textContent = 'Скинути';
+            clearBtn.hidden = true;
+
+            const tagButtons = new Map();
+            topTags.forEach(tag => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-tag';
+                btn.textContent = '#' + tag;
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-label', 'Фільтр за тегом: ' + tag);
+                btn.addEventListener('click', function () {
+                    if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+                    const on = selectedTags.has(tag);
+                    btn.classList.toggle('active', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                    clearBtn.hidden = selectedTags.size === 0;
+                    applyFilters();
+                });
+                tagButtons.set(tag, btn);
+                filterContainer.appendChild(btn);
+            });
+
+            clearBtn.addEventListener('click', function () {
+                selectedTags.clear();
+                tagButtons.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                clearBtn.hidden = true;
+                applyFilters();
+            });
+            if (topTags.length) filterContainer.appendChild(clearBtn);
+
+            /* ---------- Модальне вікно ---------- */
+            let lastFocus = null;
+
+            function el(tag, cls, text) {
+                const n = document.createElement(tag);
+                if (cls) n.className = cls;
+                if (text != null) n.textContent = text;
+                return n;
+            }
+            function section(title, text) {
+                const s = el('div', 'modal-section');
+                s.append(el('h4', null, title), el('p', null, text));
+                return s;
+            }
+
+            function openModal(card) {
+                lastFocus = document.activeElement;
+                const q = sel => card.querySelector(sel);
+
+                modalTitle.textContent = q('h3').textContent.trim();
+                modalContent.replaceChildren();
+
+                const meta = el('div', 'modal-meta');
+                ['.card-badge', '.card-category', '.card-rel'].forEach(sel => {
+                    const n = q(sel);
+                    if (n) meta.append(n.cloneNode(true));
+                });
+                meta.append(el('span', 'modal-source', '🔗 ' + (card.dataset.source || '')));
+                modalContent.append(meta);
+
+                const summary = q('.card-summary') ? q('.card-summary').textContent.trim() : '';
+                const why = q('.card-why') ? q('.card-why').textContent.trim() : '';
+                const raw = q('.card-raw') ? q('.card-raw').textContent.trim() : '';
+                if (summary) modalContent.append(section('Опис', summary));
+                if (why) modalContent.append(section('Чому це важливо', why));
+                if (raw) modalContent.append(section('Оригінальний фрагмент', raw));
+
+                const tags = (card.dataset.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+                if (tags.length) {
+                    const row = el('div', 'modal-tags');
+                    tags.forEach(t => row.append(el('span', 'card-tag', t)));
+                    modalContent.append(row);
+                }
+
+                const link = q('.source-link');
+                if (link && link.getAttribute('href') !== '#') {
+                    const cta = el('a', 'modal-cta', 'Перейти до джерела');
+                    cta.href = link.href;
+                    cta.target = '_blank';
+                    cta.rel = 'noopener noreferrer';
+                    modalContent.append(cta);
+                }
+
+                modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
+                modalInner.scrollTop = 0;
+                document.body.style.overflow = 'hidden';
+                modalClose.focus();
+            }
+
+            function closeModal() {
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                if (lastFocus && lastFocus.focus) lastFocus.focus();
+            }
+
+            cards.forEach(card => {
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('a, button, summary, details')) return;
+                    openModal(card);
+                });
+                card.addEventListener('keydown', function (e) {
+                    if (e.target !== card) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openModal(card);
+                    }
+                });
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+            });
+
+            modal.addEventListener('keydown', function (e) {
+                if (e.key !== 'Tab' || !modal.classList.contains('active')) return;
+                const focusable = [...modal.querySelectorAll(
+                    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )];
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey) {
+                    if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+                } else {
+                    if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
